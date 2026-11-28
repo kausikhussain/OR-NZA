@@ -10,12 +10,18 @@ All screenshots are taken at sunset.
 
 | | |
 |---|---|
-| ![Entrance at sunset](screenshots/01-entrance-sunset.png) | ![Dining hall at sunset](screenshots/02-hall-sunset.png) |
-| **Entrance.** Scroll to walk in. | **Dining hall.** Jali screens, walnut beams, and the sea behind the glass. |
-| ![Seat selected at sunset](screenshots/03-seat-sunset.png) | ![Floor plan at sunset](screenshots/04-floor-plan-sunset.png) |
-| **Seat selected.** The seat bar shows zone, minimum spend and availability. | **Floor plan.** Pick a zone or table and see what's free. |
-| ![Bar side at sunset](screenshots/05-bar-sunset.png) | |
-| **Bar side.** Warm pendant light, back-lit wall, TV screens. | |
+| ![Dining room at sunset](screenshots/sunset-01.png) | ![Dining room with sea view](screenshots/sunset-02.png) |
+| **Dining room.** Warm pendant light, cane chairs and olive velvet. | **Sea view.** Jali screens and the sea through the glass. |
+| ![Bar with arched niches](screenshots/sunset-03.png) | ![Lounge and paintings](screenshots/sunset-04.png) |
+| **Bar.** Back-lit arched niches, brass stools and a walnut counter. | **Lounge.** Banquette seating, paintings and the TV wall. |
+| ![Lounge table selected](screenshots/sunset-05.png) | ![Ocean terrace table selected](screenshots/sunset-06.png) |
+| **Seat selected.** Zone, table, minimum spend and availability in the seat bar. | **Ocean terrace.** Pool-side table with the sunset behind it. |
+| ![Sunset deck table selected](screenshots/sunset-07.png) | ![Ocean terrace table tooltip](screenshots/sunset-09.png) |
+| **Sunset deck.** Table selected with its seat bar. | **Hover tooltip.** Table name and status on the terrace. |
+| ![Reservation sheet](screenshots/sunset-08.png) | ![Floor plan](screenshots/sunset-10.png) |
+| **Reservation sheet.** Date, time, guests, name and phone on one card. | **Floor plan.** Choose a zone and see how many tables are free. |
+| ![Banquette lounge table selected](screenshots/sunset-11.png) | |
+| **Banquette lounge.** Table selected inside the lounge. | |
 
 ## What it does
 
