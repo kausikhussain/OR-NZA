@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Immersive 3D café pavilion with table reservations, seasonal menu, and bespoke hospitality operations." />
+    <meta name="theme-color" content="#18120e" />
+    <title>Digital Café Pavilion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script id="cafe-jsonld" type="application/ld+json">{}</script>
+  </head>
+  <body>
+    <!-- ========================================================================
+         FLOATING TOP HUD & SECONDARY ROUTE HEADER
+         ======================================================================== -->
+    <header id="lux-header" class="hud-bar">
+      <div class="hud-left">
+        <a href="#home" class="hud-brand" data-platform-route="home" aria-label="Return to 3D Café">
+          <span class="hud-brand-mark" aria-hidden="true"></span>
+          <span id="brand-wordmark">L’Atelier Café</span>
+        </a>
+
+        <nav class="hud-nav" aria-label="Primary navigation">
+          <button type="button" class="lux-nav-link hud-pill-link only-platform" data-platform-route="home">3D Space</button>
+          <button type="button" class="lux-nav-link hud-pill-link" data-platform-route="menu">Menu</button>
+          <button type="button" class="lux-nav-link hud-pill-link" data-platform-route="story">Maison</button>
+          <button type="button" class="lux-nav-link hud-pill-link" data-platform-route="cart">Bag <span class="hud-count" data-cart-count>0</span></button>
+          <button type="button" class="lux-nav-link hud-pill-link" id="topbar-account-btn" data-platform-route="account">Account</button>
+          <button type="button" class="lux-nav-link hud-pill-link hidden" id="topbar-ops-btn" data-platform-route="admin">Ops</button>
+        </nav>
+      </div>
+
+      <!-- Atmosphere Segmented Pill (3D Mode) -->
+      <div class="hud-center hide-on-platform" role="group" aria-label="Atmosphere lighting mode">
+        <div class="atmosphere-switch">
+          <button type="button" class="atmo-btn" data-atmosphere="day">Day</button>
+          <button type="button" class="atmo-btn is-active" data-atmosphere="sunset">Sunset</button>
+          <button type="button" class="atmo-btn" data-atmosphere="night">Night</button>
+        </div>
+      </div>
+
+      <!-- Right Utility Cluster (3D Mode) -->
+      <div class="hud-right">
+        <div class="hud-3d-controls hide-on-platform">
+          <div class="hud-popover-anchor">
+            <button type="button" id="slot-pill-btn" class="hud-glass-btn hud-slot-btn" title="Select date, time and party size">
+              <span class="slot-dot" aria-hidden="true"></span>
+              <span id="slot-pill-label">Today · 18:00 · 2 guests</span>
+            </button>
+            <div id="slot-popover" class="hud-popover hidden" role="dialog" aria-label="Reservation slot filter">
+              <div class="popover-head">
+                <strong>Service Window</strong>
+                <span>Live table check</span>
+              </div>
+              <label class="popover-field">
+                <span>Date</span>
+                <input id="slot-date-input" type="date" />
+              </label>
+              <label class="popover-field">
+                <span>Time</span>
+                <select id="slot-time-input"></select>
+              </label>
+              <label class="popover-field">
+                <span>Party Size</span>
+                <select id="slot-guests-input">
+                  <option value="1">1 guest</option>
+                  <option value="2" selected>2 guests</option>
+                  <option value="3">3 guests</option>
+                  <option value="4">4 guests</option>
+                  <option value="5">5 guests</option>
+                  <option value="6">6 guests</option>
+                </select>
+              </label>
+              <button type="button" id="slot-apply-btn" class="hud-gold-btn">Update Floor Plan</button>
+            </div>
+          </div>
+
+          <button type="button" id="hud-floorplan-btn" class="hud-glass-btn">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 2h12v12H2V2zm0 5h5v7M7 2v5h7" stroke="currentColor" stroke-width="1.35" />
+            </svg>
+            <span>Floor plan</span>
+          </button>
+
+          <div class="hud-popover-anchor">
+            <button type="button" id="hud-views-btn" class="hud-glass-btn">
+              <span>Photo views</span>
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+            </button>
+            <div id="photo-views-popover" class="hud-popover hud-views-popover hidden" role="menu" aria-label="Camera presets">
+              <div class="popover-head">
+                <strong>Camera Views</strong>
+                <span>Click to glide</span>
+              </div>
+              <div id="photo-views-list" class="pv-list"></div>
+            </div>
+          </div>
+
+          <button type="button" id="hud-capture-btn" class="hud-icon-btn" title="Capture camera view" aria-label="Capture screenshot">
+            <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2.25 5.5A1.75 1.75 0 0 1 4 3.75h2l1.2-1.5h3.6l1.2 1.5h2A1.75 1.75 0 0 1 15.75 5.5v8.25A1.75 1.75 0 0 1 14 15.5H4a1.75 1.75 0 0 1-1.75-1.75V5.5z" stroke="currentColor" stroke-width="1.4" />
+              <circle cx="9" cy="9.5" r="2.75" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+          </button>
+
+          <button type="button" id="hud-audio-btn" class="hud-icon-btn" title="Ambient café audio" aria-label="Toggle ambient audio">
+            <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M3 10.5v-3M6.5 13V5M10 14.5v-11M13.5 12V6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="lux-mobile-toggle" data-action="toggle-mobile-nav" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Slide-Over Drawer -->
+    <aside id="mobile-drawer" class="mobile-drawer hidden" aria-hidden="true">
+      <div class="mobile-drawer-head">
+        <span id="drawer-brand-note">L’Atelier Café</span>
+        <button type="button" data-action="close-mobile-nav" aria-label="Close navigation">✕</button>
+      </div>
+      <nav class="mobile-drawer-links">
+        <button type="button" data-action="enter-3d-walk">Explore 3D Café</button>
+        <button type="button" data-platform-route="menu">Digital Menu & Order</button>
+        <button type="button" data-platform-route="story">Story & Atelier Notes</button>
+        <button type="button" data-platform-route="reserve">Table Booking Form</button>
+        <button type="button" data-platform-route="reservation-lookup">Lookup Reservation</button>
+        <button type="button" id="drawer-audio-btn">Toggle Ambient Audio</button>
+        <button type="button" data-platform-route="cart">Order Bag (<span data-cart-count>0</span>)</button>
+        <button type="button" id="drawer-account-btn" data-platform-route="account">Account</button>
+        <button type="button" id="drawer-ops-btn" class="hidden" data-platform-route="admin">Operations Console</button>
+      </nav>
+    </aside>
+
+    <!-- ========================================================================
+         FULLSCREEN 3D EXPERIENCE CONTAINER (#app wraps WebGL viewport & HUD overlays)
+         ======================================================================== -->
+    <div id="app">
+      <main id="experience-shell">
+        <canvas id="scene" aria-label="Interactive 3D Café Environment"></canvas>
+
+        <!-- Accessible WebGL Fallback if hardware context disabled -->
+        <section id="webgl-fallback" class="webgl-fallback hidden" aria-live="polite">
+          <div class="fallback-card">
+            <span class="kicker">Interactive Architectural Mode</span>
+            <h1>Explore our seating plan & seasonal menu.</h1>
+            <p>3D WebGL acceleration is disabled on this browser. You can inspect live tables on the interactive 2D Floor Plan or reserve directly.</p>
+            <div class="fallback-actions">
+              <button type="button" id="fallback-floorplan-btn" class="hud-gold-btn">Open 2D Floor Plan</button>
+              <button type="button" class="hud-glass-btn" data-platform-route="menu">Browse Menu →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Brief Opening Reveal Curtain -->
+        <div id="intro-curtain" class="intro-curtain" aria-live="polite">
+          <div class="curtain-inner">
+            <span class="kicker">Interactive 3D Hospitality Pavilion</span>
+            <h1 id="curtain-brand">L’Atelier Café</h1>
+            <p class="curtain-sub">Drag to look · Click floor to walk · Click any chair to sit & reserve</p>
+            <button type="button" id="intro-skip-btn" class="curtain-btn">Enter Space →</button>
+          </div>
+        </div>
+
+        <!-- Subtle Hover Tooltip on Chairs / Tables -->
+        <div id="hover-seat-tooltip" class="hover-tooltip hidden"></div>
+
+        <!-- Subtle Bottom Navigation Hint (hidden on seat mode or floor plan) -->
+        <div class="walk-hint hide-on-platform">
+          <span>WASD / Click floor to walk</span>
+          <i>·</i>
+          <span>Drag to look</span>
+          <i>·</i>
+          <span>Click any chair to sit</span>
+        </div>
+
+        <!-- Mobile Virtual Joystick -->
+        <div id="touch-pad" class="touch-pad" aria-hidden="true">
+          <div class="touch-knob"></div>
+        </div>
+
+        <!-- Floating Synchronized Floor Plan Sidebar (sunset-10 layout) -->
+        <aside id="floorplan-panel" class="floorplan-panel hidden" aria-label="Live Floor Plan">
+          <div class="fp-header">
+            <div>
+              <span class="kicker">ARCHITECTURAL MAP</span>
+              <h2>Floor Plan</h2>
+            </div>
+            <div class="fp-head-actions">
+              <button type="button" id="fp-2d-toggle" class="fp-mini-btn" title="Toggle flat schematic">2D</button>
+              <button type="button" id="fp-close-btn" class="fp-close-btn" aria-label="Close floor plan">✕</button>
+            </div>
+          </div>
+
+          <div class="fp-summary-row">
+            <span id="floorplan-free-count">All tables open</span>
+          </div>
+
+          <div class="fp-legend" aria-label="Table status key">
+            <span><i class="dot is-available"></i>Available</span>
+            <span><i class="dot is-selected"></i>Selected</span>
+            <span><i class="dot is-held"></i>Held</span>
+            <span><i class="dot is-reserved"></i>Booked</span>
+            <span><i class="dot is-too_small"></i>Too small</span>
+          </div>
+
+          <div id="floorplan-2d-box" class="floorplan-2d-box hidden">
+            <div class="fp2d-canvas">
+              <div class="fp2d-terrace-lbl">Poolside Terrace & Sunset Deck</div>
+              <div class="fp2d-hall-lbl">Dining Hall · Bar · Lounge</div>
+              <div id="floorplan-2d-pins" class="fp2d-pins"></div>
+            </div>
+          </div>
+
+          <div id="floorplan-zones" class="fp-zones"></div>
+        </aside>
+
+        <!-- Bottom Walnut Seat Action Bar (sunset-05 / sunset-06 layout) -->
+        <section id="seat-bar" class="seat-bar hidden" aria-live="polite">
+          <div class="sb-info">
+            <div class="sb-top-row">
+              <span id="sb-zone" class="sb-kicker">Dining room</span>
+              <span id="sb-status" class="sb-badge is-available">Available</span>
+            </div>
+            <h3 id="sb-title" class="sb-title">Window table 1 · Seat 1</h3>
+            <p id="sb-meta" class="sb-meta">4 seats · Today at 18:00 · No minimum spend</p>
+            <p id="sb-desc" class="sb-desc">Sunlit corner beside the terrace glazing.</p>
+          </div>
+
+          <div class="sb-controls">
+            <div class="sb-stepper">
+              <button type="button" id="sb-prev-btn" class="sb-icon-btn" aria-label="Previous seat">‹</button>
+              <button type="button" id="sb-next-btn" class="sb-icon-btn" aria-label="Next seat">›</button>
+            </div>
+            <button type="button" id="sb-stand-btn" class="sb-stand-btn">Stand up</button>
+            <button type="button" id="sb-reserve-btn" class="sb-reserve-btn">Reserve this seat →</button>
+          </div>
+        </section>
+
+        <!-- Toast feedback -->
+        <div id="hud-toast" class="hud-toast hidden" role="status"></div>
+      </main>
+    </div>
+
+    <!-- ========================================================================
+         TWO-PANE DARK RESERVATION TICKET MODAL (sunset-08)
+         ======================================================================== -->
+    <div id="reservation-modal" class="ticket-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="res-stub-title">
+      <div class="ticket-modal">
+        <button type="button" id="res-close-btn" class="ticket-close" aria-label="Close booking ticket">✕</button>
+
+        <aside class="ticket-stub">
+          <span class="kicker">TABLE RESERVATION TICKET</span>
+          <span id="res-stub-zone" class="stub-zone">Dining room</span>
+          <h2 id="res-stub-title">Window table 1</h2>
+          <p id="res-stub-seat" class="stub-seat">Seat 1</p>
+
+          <dl class="stub-ledger">
+            <div>
+              <dt>Service Slot</dt>
+              <dd id="res-stub-slot">Today · 18:00 · 2 guests</dd>
+            </div>
+            <div>
+              <dt>Spend Policy</dt>
+              <dd id="res-stub-spend">No minimum spend</dd>
+            </div>
+            <div>
+              <dt>Confirmation</dt>
+              <dd id="res-stub-policy">Stored directly with the café.</dd>
+            </div>
+          </dl>
+
+          <div class="stub-hold-pill" id="res-hold-status">Securing 5-minute seat hold…</div>
+        </aside>
+
+        <div class="ticket-form-pane">
+          <form id="reservation-form" class="ticket-form">
+            <input type="hidden" id="res-table-id" name="tableId" />
+            <input type="hidden" id="res-seat-label" name="seatLabel" />
+
+            <div class="ticket-slot-row">
+              <label>Date<input id="res-date-display" type="text" readonly /></label>
+              <label>Time<input id="res-time-display" type="text" readonly /></label>
+              <label>Party<input id="res-guests-display" type="text" readonly /></label>
+            </div>
+
+            <div class="ticket-field-grid">
+              <label>Full Name *<input name="customerName" required placeholder="Your full name" autocomplete="name" /></label>
+              <label>Phone Number *<input name="customerPhone" required placeholder="+91 98..." autocomplete="tel" /></label>
+            </div>
+
+            <label>Email Address (for digital pass)<input name="customerEmail" type="email" placeholder="guest@example.com" autocomplete="email" /></label>
+
+            <div class="ticket-occasions">
+              <span class="field-label">Occasion</span>
+              <div id="res-occasion-pills" class="occasion-pills"></div>
+            </div>
+
+            <label>Special Requests / Dietary Notes
+              <textarea name="specialRequest" rows="2" placeholder="Window preference, birthday candle, allergies…"></textarea>
+            </label>
+
+            <p id="res-error" class="ticket-error" role="alert"></p>
+
+            <button type="submit" id="res-submit-btn" class="hud-gold-btn ticket-submit">Complete Reservation →</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         CONFIRMATION FOLIO MODAL
+         ======================================================================== -->
+    <div id="confirmation-modal" class="ticket-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="conf-heading">
+      <div class="confirmation-card">
+        <span class="kicker">BOOKING RECORDED</span>
+        <h2 id="conf-heading">Your seat is reserved.</h2>
+        <div class="conf-ref-box">
+          <span>Reference</span>
+          <strong id="conf-reference">RES-000000</strong>
+        </div>
+        <p id="conf-summary" class="conf-summary"></p>
+        <p id="conf-status-msg" class="conf-status-msg"></p>
+        <div class="conf-actions">
+          <button type="button" id="conf-ics-btn" class="hud-gold-btn">Add to Calendar (.ics)</button>
+          <a href="#reservation-lookup" class="hud-glass-btn" onclick="document.getElementById('confirmation-modal').classList.add('hidden')">Lookup / Manage</a>
+          <button type="button" id="conf-close-btn" class="sb-stand-btn">Return to 3D Café</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preserved hook node for optional #story editorial anchor & smoke-test invariant -->
+    <div id="home-editorial" class="hidden" aria-hidden="true"></div>
+    <div id="toast" class="hud-toast hidden" role="status"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
