@@ -61,7 +61,7 @@ function buildTimeSlots(opensAt = '08:00', closesAt = '22:00') {
   return slots;
 }
 
-function downloadCalendar(reservation, brandName = 'Atelier Café') {
+function downloadCalendar(reservation, brandName = 'OR-NZA') {
   const cleanDate = (reservation.serviceDate || '').replaceAll('-', '');
   const cleanTime = (reservation.serviceTime || '18:00').replace(':', '');
   const start = `${cleanDate}T${cleanTime}00`;
@@ -226,7 +226,7 @@ function initCafe3DExperience() {
 
   function renderTopBarBrand() {
     const wordmark = document.getElementById('brand-wordmark');
-    const brandName = appState.settings?.businessName || 'L’Atelier Café';
+    const brandName = appState.settings?.businessName || 'OR-NZA';
     if (wordmark) wordmark.textContent = brandName;
 
     const pill = document.getElementById('slot-pill-label');
@@ -888,7 +888,7 @@ function initCafe3DExperience() {
       document.getElementById('conf-reference').textContent = enriched.reference;
       document.getElementById('conf-summary').textContent = `${enriched.tableLabel}${enriched.seatLabel ? ` · ${enriched.seatLabel}` : ''} — ${enriched.serviceDate} at ${enriched.serviceTime} for ${enriched.guests} guests`;
       document.getElementById('conf-status-msg').textContent = res.meta?.message || 'Reservation recorded.';
-      document.getElementById('conf-ics-btn').onclick = () => downloadCalendar(enriched, appState.settings?.businessName || 'Café Atelier');
+      document.getElementById('conf-ics-btn').onclick = () => downloadCalendar(enriched, appState.settings?.businessName || 'OR-NZA');
 
       document.getElementById('confirmation-modal')?.classList.remove('hidden');
       await refreshAvailability({ silent: true });

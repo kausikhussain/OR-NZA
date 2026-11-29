@@ -298,7 +298,7 @@ export function renderHomeEditorial({ settings, items, bestSellers, publicCoupon
           <div class="lux-footer-top">
             <div class="lux-footer-brand">
               <span class="wordmark-eyebrow">HOSPITALITY &amp; CRAFT</span>
-              <strong>${escapeHTML(brandName || 'Atelier Café Platform')}</strong>
+              <strong>${escapeHTML(brandName || 'OR-NZA Café Platform')}</strong>
               <p>${escapeHTML(settings?.tagline || 'Specialty coffee, seasonal kitchen creations, and thoughtful hospitality.')}</p>
             </div>
 

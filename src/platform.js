@@ -239,8 +239,8 @@ function syncBrandMetadata() {
     const script = document.querySelector('#cafe-jsonld');
     if (script) script.textContent = JSON.stringify(jsonLd);
   } else {
-    document.title = 'Atelier Café — Configurable Hospitality Platform';
-    if (wordmark) wordmark.textContent = 'Atelier';
+    document.title = 'OR-NZA — Configurable Hospitality Platform';
+    if (wordmark) wordmark.textContent = 'OR-NZA';
   }
 }
 

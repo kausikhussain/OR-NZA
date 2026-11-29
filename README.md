@@ -1,6 +1,6 @@
-# Premium Café Digital Platform
+# OR-NZA — 3D Café & Hospitality Platform
 
-A configurable, full-stack hospitality platform combining an interactive walkable 3D café entrance, an editorial storefront, live digital menu, server-validated shopping cart & checkout, Razorpay payment integration (when configured), transactional table reservations, signed/revocable QR table menus, customer accounts & loyalty rewards, and a role-protected operations & kitchen display console.
+A configurable, full-stack hospitality platform combining an interactive walkable 3D café entrance, an editorial storefront (`#story`), live digital menu, server-validated shopping cart & checkout, Razorpay payment integration (when configured), transactional table reservations, signed/revocable QR table menus, customer accounts & loyalty rewards, and a role-protected operations & kitchen display console.
 
 > **Configurable business facts:** Café name, tagline, address, phone, opening hours, menu items, prices, service modes, tax/fee rules, payment credentials, and owner login are configurable via environment variables or the protected Store Settings console. Development fixtures are strictly isolated to non-production (`SEED_DEMO_DATA`) and never deployed as real business records.
 
