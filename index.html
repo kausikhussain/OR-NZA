@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Immersive 3D café pavilion with table reservations, seasonal menu, and bespoke hospitality operations." />
     <meta name="theme-color" content="#18120e" />
-    <title>OR-NZA — 3D Café Pavilion</title>
+    <title>ORÉNZA — An Immersive Hospitality Experience</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,7 +22,7 @@
       <div class="hud-left">
         <a href="#home" class="hud-brand" data-platform-route="home" aria-label="Return to 3D Café">
           <span class="hud-brand-mark" aria-hidden="true"></span>
-          <span id="brand-wordmark">OR-NZA</span>
+          <span id="brand-wordmark">ORÉNZA</span>
         </a>
 
         <nav class="hud-nav" aria-label="Primary navigation">
@@ -97,7 +97,7 @@
             <div id="photo-views-popover" class="hud-popover hud-views-popover hidden" role="menu" aria-label="Camera presets">
               <div class="popover-head">
                 <strong>Camera Views</strong>
-                <span>Click to glide</span>
+                <button type="button" id="pv-reset-btn" class="fp-mini-btn">Reset</button>
               </div>
               <div id="photo-views-list" class="pv-list"></div>
             </div>
@@ -126,7 +126,7 @@
     <!-- Mobile Slide-Over Drawer -->
     <aside id="mobile-drawer" class="mobile-drawer hidden" aria-hidden="true">
       <div class="mobile-drawer-head">
-        <span id="drawer-brand-note">OR-NZA</span>
+        <span id="drawer-brand-note">ORÉNZA</span>
         <button type="button" data-action="close-mobile-nav" aria-label="Close navigation">✕</button>
       </div>
       <nav class="mobile-drawer-links">
@@ -165,10 +165,11 @@
         <!-- Brief Opening Reveal Curtain -->
         <div id="intro-curtain" class="intro-curtain" aria-live="polite">
           <div class="curtain-inner">
-            <span class="kicker">Interactive 3D Hospitality Pavilion</span>
-            <h1 id="curtain-brand">OR-NZA</h1>
+            <span class="kicker">An Immersive Hospitality Experience</span>
+            <h1 id="curtain-brand">ORÉNZA</h1>
+            <p class="curtain-tagline">Beyond Dining. Into Experience.</p>
             <p class="curtain-sub">Drag to look · Click floor to walk · Click any chair to sit & reserve</p>
-            <button type="button" id="intro-skip-btn" class="curtain-btn">Enter Space →</button>
+            <button type="button" id="intro-skip-btn" class="curtain-btn">Enter ORÉNZA →</button>
           </div>
         </div>
 
@@ -197,6 +198,8 @@
               <h2>Floor Plan</h2>
             </div>
             <div class="fp-head-actions">
+              <button type="button" id="fp-zoom-in" class="fp-mini-btn" title="Zoom in" aria-label="Zoom in floor plan">+</button>
+              <button type="button" id="fp-zoom-out" class="fp-mini-btn" title="Zoom out" aria-label="Zoom out floor plan">−</button>
               <button type="button" id="fp-2d-toggle" class="fp-mini-btn" title="Toggle flat schematic">2D</button>
               <button type="button" id="fp-close-btn" class="fp-close-btn" aria-label="Close floor plan">✕</button>
             </div>
@@ -205,6 +208,8 @@
           <div class="fp-summary-row">
             <span id="floorplan-free-count">All tables open</span>
           </div>
+
+          <div id="fp-zone-filter" class="fp-zone-filter" role="tablist" aria-label="Filter seating zones"></div>
 
           <div class="fp-legend" aria-label="Table status key">
             <span><i class="dot is-available"></i>Available</span>

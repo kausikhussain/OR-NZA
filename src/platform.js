@@ -239,8 +239,8 @@ function syncBrandMetadata() {
     const script = document.querySelector('#cafe-jsonld');
     if (script) script.textContent = JSON.stringify(jsonLd);
   } else {
-    document.title = 'OR-NZA — Configurable Hospitality Platform';
-    if (wordmark) wordmark.textContent = 'OR-NZA';
+    document.title = 'ORÉNZA — An Immersive Hospitality Experience';
+    if (wordmark) wordmark.textContent = 'ORÉNZA';
   }
 }
 
@@ -394,7 +394,7 @@ function render() {
       publicCoupons: state.publicCoupons,
       feedback: state.feedback,
     }), { wide: true });
-    initEditorialMotion();
+    initEditorialMotion(platform.querySelector('.editorial-home'));
     return;
   }
 

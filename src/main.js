@@ -15,13 +15,16 @@ import { buildFurnitureLayer } from './scene/furniture.js';
 import { CafeAudio } from './scene/audio.js';
 
 const PHOTO_VIEWS = [
-  { id: 'entrance', label: 'Entrance Hall', pos: [0.3, 1.65, 4.4], target: [-0.2, 1.35, -3.5] },
-  { id: 'dining', label: 'Main Dining Room', pos: [-1.4, 1.62, 1.8], target: [-0.4, 1.15, -5.2] },
-  { id: 'window', label: 'Window Tables', pos: [0.1, 1.55, -2.1], target: [-2.6, 1.0, -5.8] },
+  { id: 'entrance', label: 'Entrance Pavilion', pos: [0.0, 1.66, 4.65], target: [0.0, 1.32, -3.8] },
+  { id: 'dining', label: 'Central Dining Room', pos: [-1.35, 1.62, 1.85], target: [-0.4, 1.15, -5.2] },
+  { id: 'window', label: 'Window-Side Tables', pos: [0.15, 1.54, -2.1], target: [-2.6, 1.0, -5.8] },
+  { id: 'jali', label: 'Carved Jali & Courtyard', pos: [-2.8, 1.56, 2.45], target: [0.4, 1.25, -5.5] },
   { id: 'bar', label: 'Espresso & Tasting Bar', pos: [-2.2, 1.62, 1.4], target: [-6.1, 1.45, -1.2] },
-  { id: 'lounge', label: 'Banquette Lounge', pos: [2.6, 1.6, 2.2], target: [6.8, 1.5, -0.3] },
+  { id: 'lounge', label: 'Curved Banquette Lounge', pos: [2.6, 1.6, 2.2], target: [6.8, 1.5, -0.3] },
+  { id: 'foyer', label: 'Concierge & Entry Foyer', pos: [0.2, 1.62, 0.2], target: [2.6, 1.25, 4.8] },
   { id: 'terrace', label: 'Reflecting Pool Terrace', pos: [-1.1, 1.65, -7.2], target: [-4.6, 0.9, -11.4] },
   { id: 'deck', label: 'Sunset Pergola Deck', pos: [1.6, 1.68, -7.8], target: [5.4, 1.05, -10.8] },
+  { id: 'overlook', label: 'Sanctuary Architectural Overlook', pos: [0.4, 14.5, 4.8], target: [0, 0, -4.4] },
 ];
 
 const OCCASIONS = [
@@ -61,7 +64,7 @@ function buildTimeSlots(opensAt = '08:00', closesAt = '22:00') {
   return slots;
 }
 
-function downloadCalendar(reservation, brandName = 'OR-NZA') {
+function downloadCalendar(reservation, brandName = 'ORÉNZA') {
   const cleanDate = (reservation.serviceDate || '').replaceAll('-', '');
   const cleanTime = (reservation.serviceTime || '18:00').replace(':', '');
   const start = `${cleanDate}T${cleanTime}00`;
@@ -119,6 +122,7 @@ function initCafe3DExperience() {
     selectedSeatId: null,
     hoveredTableId: null,
     floorPlanOpen: false,
+    fpZoneFilter: 'All',
     seated: false,
     atmosphere: 'sunset',
     activeHold: null,
@@ -140,10 +144,16 @@ function initCafe3DExperience() {
   const isMobile = window.matchMedia('(max-width: 820px)').matches || navigator.maxTouchPoints > 1;
   let quality = isMobile ? 'low' : 'high';
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const player = {
     pos: new THREE.Vector3(0.0, 1.66, 4.65),
     yaw: 0.0,
     pitch: -0.05,
+    targetYaw: 0.0,
+    targetPitch: -0.05,
+    velF: 0,
+    velS: 0,
+    walkPhase: 0,
     radius: 0.42,
     speed: 3.4,
     joystick: { x: 0, y: 0 },
@@ -203,6 +213,8 @@ function initCafe3DExperience() {
       ease: 'power3.inOut',
       onUpdate: applyCameraOrientation,
       onComplete: () => {
+        player.targetYaw = player.yaw;
+        player.targetPitch = player.pitch;
         activeCamTween = null;
         onComplete?.();
       },
@@ -226,7 +238,7 @@ function initCafe3DExperience() {
 
   function renderTopBarBrand() {
     const wordmark = document.getElementById('brand-wordmark');
-    const brandName = appState.settings?.businessName || 'OR-NZA';
+    const brandName = appState.settings?.businessName || 'ORÉNZA';
     if (wordmark) wordmark.textContent = brandName;
 
     const pill = document.getElementById('slot-pill-label');
@@ -259,7 +271,20 @@ function initCafe3DExperience() {
     const countEl = document.getElementById('floorplan-free-count');
     if (countEl) countEl.textContent = `${totalAvail} / ${appState.tables.length} tables open`;
 
-    panel.innerHTML = [...zones.entries()].map(([zoneName, list]) => {
+    // Zone filter pills synchronized with live zones
+    const filterHost = document.getElementById('fp-zone-filter');
+    const zoneNames = ['All', ...zones.keys()];
+    if (filterHost) {
+      filterHost.innerHTML = zoneNames.map((z) => `
+        <button type="button" class="fp-filter-pill ${appState.fpZoneFilter === z ? 'is-active' : ''}" data-fp-zone="${escapeHtml(z)}">${escapeHtml(z)}</button>
+      `).join('');
+    }
+
+    const activeZones = appState.fpZoneFilter === 'All'
+      ? [...zones.entries()]
+      : [...zones.entries()].filter(([z]) => z === appState.fpZoneFilter);
+
+    panel.innerHTML = activeZones.map(([zoneName, list]) => {
       const openCount = list.filter((t) => t.status === 'available' || t.status === 'held_by_you').length;
       return `
         <div class="fp-zone-group">
@@ -540,7 +565,12 @@ function initCafe3DExperience() {
       dragActive = true;
       dragDistance = 0;
       prevPointer = { x: e.clientX, y: e.clientY };
-      if (activeCamTween) { activeCamTween.kill(); activeCamTween = null; }
+      if (activeCamTween) {
+        activeCamTween.kill();
+        activeCamTween = null;
+        player.targetYaw = player.yaw;
+        player.targetPitch = player.pitch;
+      }
       // Close top popovers when clicking scene
       document.querySelectorAll('.hud-popover').forEach((p) => p.classList.add('hidden'));
     });
@@ -562,9 +592,8 @@ function initCafe3DExperience() {
           player.pos.z = Math.max(-7, Math.min(11, player.pos.z - dy * 0.018));
           applyCameraOrientation();
         } else if (dragDistance > 3) {
-          player.yaw -= dx * 0.0036;
-          player.pitch = Math.max(-1.15, Math.min(1.05, player.pitch - dy * 0.0032));
-          applyCameraOrientation();
+          player.targetYaw -= dx * 0.0038;
+          player.targetPitch = Math.max(-1.15, Math.min(1.05, player.targetPitch - dy * 0.0034));
         }
         return;
       }
@@ -598,6 +627,13 @@ function initCafe3DExperience() {
         }
       }
     });
+
+    canvas.addEventListener('wheel', (e) => {
+      if (!appState.floorPlanOpen || appState.platformActive) return;
+      e.preventDefault();
+      player.pos.y = Math.max(12.5, Math.min(26.5, player.pos.y + e.deltaY * 0.012));
+      applyCameraOrientation();
+    }, { passive: false });
 
     window.addEventListener('pointerup', (e) => {
       if (!dragActive) return;
@@ -725,6 +761,22 @@ function initCafe3DExperience() {
   document.getElementById('fp-2d-toggle')?.addEventListener('click', () => {
     document.getElementById('floorplan-2d-box')?.classList.toggle('hidden');
   });
+  document.getElementById('fp-zoom-in')?.addEventListener('click', () => {
+    if (!appState.floorPlanOpen) return;
+    gsap.to(player.pos, { duration: 0.35, y: Math.max(12.5, player.pos.y - 3.0), onUpdate: applyCameraOrientation });
+  });
+  document.getElementById('fp-zoom-out')?.addEventListener('click', () => {
+    if (!appState.floorPlanOpen) return;
+    gsap.to(player.pos, { duration: 0.35, y: Math.min(26.5, player.pos.y + 3.0), onUpdate: applyCameraOrientation });
+  });
+  document.getElementById('pv-reset-btn')?.addEventListener('click', () => {
+    if (appState.floorPlanOpen) setFloorPlanOpen(false);
+    appState.seated = false;
+    appState.walkTarget = null;
+    updateSeatBar();
+    document.getElementById('photo-views-popover')?.classList.add('hidden');
+    if (camera) glideCameraTo(new THREE.Vector3(0.0, 1.66, 4.65), new THREE.Vector3(0.0, 1.32, -3.8), 1.0);
+  });
 
   // Photo Views Popover
   const pvContainer = document.getElementById('photo-views-list');
@@ -797,8 +849,24 @@ function initCafe3DExperience() {
     await refreshAvailability();
   });
 
-  // Floorplan Table Selection (sidebar or 2D schematic click)
+  // Floorplan Table Selection & Zone Filter
   document.getElementById('floorplan-panel')?.addEventListener('click', (e) => {
+    const zoneBtn = e.target.closest('[data-fp-zone]');
+    if (zoneBtn) {
+      appState.fpZoneFilter = zoneBtn.dataset.fpZone;
+      renderFloorPlanSidebar();
+      const firstTable = appState.fpZoneFilter === 'All'
+        ? null
+        : appState.tables.find((t) => t.zone === appState.fpZoneFilter);
+      if (firstTable && camera && appState.floorPlanOpen) {
+        glideCameraTo(
+          new THREE.Vector3(Number(firstTable.sceneX || 0) * 0.5, 17.5, Number(firstTable.sceneZ || 0) + 6.5),
+          new THREE.Vector3(Number(firstTable.sceneX || 0), 0.2, Number(firstTable.sceneZ || 0)),
+          0.75,
+        );
+      }
+      return;
+    }
     const btn = e.target.closest('[data-select-table]');
     if (!btn) return;
     const tableId = btn.dataset.selectTable;
@@ -888,7 +956,7 @@ function initCafe3DExperience() {
       document.getElementById('conf-reference').textContent = enriched.reference;
       document.getElementById('conf-summary').textContent = `${enriched.tableLabel}${enriched.seatLabel ? ` · ${enriched.seatLabel}` : ''} — ${enriched.serviceDate} at ${enriched.serviceTime} for ${enriched.guests} guests`;
       document.getElementById('conf-status-msg').textContent = res.meta?.message || 'Reservation recorded.';
-      document.getElementById('conf-ics-btn').onclick = () => downloadCalendar(enriched, appState.settings?.businessName || 'OR-NZA');
+      document.getElementById('conf-ics-btn').onclick = () => downloadCalendar(enriched, appState.settings?.businessName || 'ORÉNZA');
 
       document.getElementById('confirmation-modal')?.classList.remove('hidden');
       await refreshAvailability({ silent: true });
@@ -914,7 +982,7 @@ function initCafe3DExperience() {
     document.getElementById('intro-curtain')?.classList.add('is-dismissed');
   };
   document.getElementById('intro-skip-btn')?.addEventListener('click', dismissIntro);
-  setTimeout(dismissIntro, 1300);
+  setTimeout(dismissIntro, 2200);
 
   // Resize Handling
   window.addEventListener('resize', () => {
@@ -946,21 +1014,33 @@ function initCafe3DExperience() {
     arch?.update(elapsed);
 
     if (!appState.seated && !appState.floorPlanOpen && !activeCamTween) {
-      const speedMult = keys.has('shift') ? 1.55 : 1.0;
-      let moveF = 0;
-      let moveS = 0;
-      if (keys.has('w') || keys.has('arrowup')) moveF += 1;
-      if (keys.has('s') || keys.has('arrowdown')) moveF -= 1;
-      if (keys.has('d') || keys.has('arrowright')) moveS += 1;
-      if (keys.has('a') || keys.has('arrowleft')) moveS -= 1;
-      moveF -= player.joystick.y;
-      moveS += player.joystick.x;
+      // Smooth damped pointer look inertia
+      const lookEase = 1 - Math.exp(-18 * dt);
+      if (Math.abs(player.targetYaw - player.yaw) > 0.0001 || Math.abs(player.targetPitch - player.pitch) > 0.0001) {
+        player.yaw += (player.targetYaw - player.yaw) * lookEase;
+        player.pitch += (player.targetPitch - player.pitch) * lookEase;
+        applyCameraOrientation();
+      }
 
-      if (Math.abs(moveF) > 0.01 || Math.abs(moveS) > 0.01) {
-        appState.walkTarget = null;
+      const speedMult = keys.has('shift') ? 1.55 : 1.0;
+      let inputF = 0;
+      let inputS = 0;
+      if (keys.has('w') || keys.has('arrowup')) inputF += 1;
+      if (keys.has('s') || keys.has('arrowdown')) inputF -= 1;
+      if (keys.has('d') || keys.has('arrowright')) inputS += 1;
+      if (keys.has('a') || keys.has('arrowleft')) inputS -= 1;
+      inputF -= player.joystick.y;
+      inputS += player.joystick.x;
+
+      const accel = 1 - Math.exp(-12 * dt);
+      player.velF += (inputF - player.velF) * accel;
+      player.velS += (inputS - player.velS) * accel;
+
+      if (Math.abs(player.velF) > 0.01 || Math.abs(player.velS) > 0.01) {
+        if (Math.abs(inputF) > 0.01 || Math.abs(inputS) > 0.01) appState.walkTarget = null;
         forward.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
         right.set(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
-        moveVec.set(0, 0, 0).addScaledVector(forward, moveF).addScaledVector(right, moveS);
+        moveVec.set(0, 0, 0).addScaledVector(forward, player.velF).addScaledVector(right, player.velS);
         if (moveVec.lengthSq() > 1) moveVec.normalize();
         moveVec.multiplyScalar(player.speed * speedMult * dt);
 
@@ -970,6 +1050,10 @@ function initCafe3DExperience() {
         }
         if (!collidesAt(player.pos.x, player.pos.z + moveVec.z, colliders)) {
           player.pos.z += moveVec.z;
+        }
+        if (!prefersReducedMotion) {
+          player.walkPhase += dt * 7.5;
+          player.pos.y = 1.66 + Math.sin(player.walkPhase) * 0.014;
         }
         applyCameraOrientation();
       } else if (appState.walkTarget) {
@@ -981,7 +1065,9 @@ function initCafe3DExperience() {
         const dist = toTarget.length();
         if (dist < 0.14) {
           appState.walkTarget = null;
+          player.pos.y = 1.66;
           if (walkMarker) walkMarker.visible = false;
+          applyCameraOrientation();
         } else {
           toTarget.normalize().multiplyScalar(Math.min(dist, 3.6 * dt));
           const colliders = getAllColliders();
@@ -995,11 +1081,18 @@ function initCafe3DExperience() {
             moved = true;
           }
           if (!moved) appState.walkTarget = null;
+          if (!prefersReducedMotion && moved) {
+            player.walkPhase += dt * 7.5;
+            player.pos.y = 1.66 + Math.sin(player.walkPhase) * 0.014;
+          }
           if (walkMarker && walkMarker.material.opacity > 0.01) {
             walkMarker.material.opacity *= 0.96;
           }
           applyCameraOrientation();
         }
+      } else if (Math.abs(player.pos.y - 1.66) > 0.002) {
+        player.pos.y += (1.66 - player.pos.y) * Math.min(1, dt * 8);
+        applyCameraOrientation();
       }
     }
 

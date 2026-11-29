@@ -297,9 +297,9 @@ export function renderHomeEditorial({ settings, items, bestSellers, publicCoupon
         <div class="ed-container">
           <div class="lux-footer-top">
             <div class="lux-footer-brand">
-              <span class="wordmark-eyebrow">HOSPITALITY &amp; CRAFT</span>
-              <strong>${escapeHTML(brandName || 'OR-NZA Café Platform')}</strong>
-              <p>${escapeHTML(settings?.tagline || 'Specialty coffee, seasonal kitchen creations, and thoughtful hospitality.')}</p>
+              <span class="wordmark-eyebrow">AN IMMERSIVE HOSPITALITY EXPERIENCE</span>
+              <strong>${escapeHTML(brandName || 'ORÉNZA')}</strong>
+              <p>${escapeHTML(settings?.tagline || 'Beyond Dining. Into Experience. Architecture, specialty extractions, and unhurried hospitality.')}</p>
             </div>
 
             <nav class="lux-footer-nav" aria-label="Footer navigation">
