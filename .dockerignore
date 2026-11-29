@@ -1,0 +1,12 @@
+.git
+node_modules
+dist
+server/data
+server/uploads
+screenshots
+docs
+*.log
+.env
+.env.*
+Thumbs.db
+.DS_Store

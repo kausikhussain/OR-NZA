@@ -113,6 +113,13 @@ export function allowedOrigin(req, config) {
   const origin = req.headers.origin;
   if (!origin) return null;
   if (config.allowedOrigins.includes(origin)) return origin;
+  if (config.publicBaseUrl && origin === config.publicBaseUrl.replace(/\/$/, '')) return origin;
+  // Permit strict same-origin requests behind TLS load balancers (Render/Railway/Fly)
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  const proto = String(req.headers['x-forwarded-proto'] || (config.production ? 'https' : 'http')).split(',')[0].trim();
+  if (host && (origin === `${proto}://${host}` || origin === `http://${host}` || origin === `https://${host}`)) {
+    return origin;
+  }
   if (!config.production && !config.allowedOrigins.length) return origin;
   fail(403, 'ORIGIN_DENIED', 'This origin is not allowed.');
 }

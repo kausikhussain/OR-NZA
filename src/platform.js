@@ -1251,7 +1251,7 @@ export function initCafePlatform({ threeApp = null } = {}) {
   runOpeningReveal();
   Promise.all([hydrateUser(), loadCatalog().catch(() => null)]).then(async () => {
     if (state.qrToken && !state.tableContext) {
-      api.qrMenu(state.qrToken).then((p) => { state.tableContext = p.data.table; state.qrOrderingEnabled = p.data.orderingEnabled; render(); }).catch(() => {});
+      api.qrMenu(state.qrToken).then((p) => { state.tableContext = p.data.table; state.qrOrderingEnabled = p.data.orderingEnabled; render(); }).catch(() => { });
     }
     syncHeaderState();
     await onRouteChange();

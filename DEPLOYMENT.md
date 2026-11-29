@@ -1,6 +1,14 @@
 # Deployment Guide
 
-## Prerequisites
+## Cloud PaaS Deployment (Render / Railway / Fly.io — Recommended)
+
+This repository includes [Dockerfile](Dockerfile), [.dockerignore](.dockerignore), [render.yaml](render.yaml), and [fly.toml](fly.toml) preconfigured for persistent **Node.js 22 + built-in SQLite + `/var/data` volume** deployment (`HOST=0.0.0.0`, `PORT=8787`, `/api/health`).
+
+- **Render (Blueprint):** In Render Dashboard choose **New → Blueprint**, select `https://github.com/kausikhussain/OR-NZA`, set `BOOTSTRAP_OWNER_EMAIL` and `BOOTSTRAP_OWNER_PASSWORD` (12+ chars), plus `PUBLIC_BASE_URL` / `ALLOWED_ORIGINS` (your Render URL) and optional Razorpay secrets. Render provisions the `/var/data` disk and `QR_SIGNING_SECRET` automatically.
+- **Railway:** Create **New Project → Deploy from GitHub Repo** (`kausikhussain/OR-NZA`), attach a persistent **Volume** mounted at `/var/data`, and set `BOOTSTRAP_OWNER_EMAIL`, `BOOTSTRAP_OWNER_PASSWORD`, and `QR_SIGNING_SECRET` (`Dockerfile` sets `HOST`, `PORT`, `NODE_ENV`, `CAFE_DATABASE_PATH`, and `UPLOADS_DIRECTORY`).
+- **Fly.io:** Run `fly volume create or_nza_data --size 1 --region sin`, set secrets with `fly secrets set QR_SIGNING_SECRET=... BOOTSTRAP_OWNER_EMAIL=... BOOTSTRAP_OWNER_PASSWORD=...`, and run `fly deploy`.
+
+## Prerequisites (Self-Hosted / VPS)
 
 - **Runtime:** Node.js 22.5+ (provides built-in `node:sqlite`) and `npm`.
 - **Reverse Proxy / TLS:** Managed HTTPS termination (Nginx, Caddy, Cloud Run, Render, Fly.io, Railway, or VPS) forwarding to `127.0.0.1:8787`.

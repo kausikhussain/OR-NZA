@@ -471,18 +471,33 @@ function applyColumnMigrations(db) {
   ensureColumn(db, 'loyalty_transactions', 'expires_at', 'TEXT');
 }
 
+function ensureArchitecturalTables(db) {
+  const existingCount = db.prepare('SELECT count(*) AS count FROM restaurant_tables').get().count;
+  if (existingCount === 0) {
+    const createdAt = timestamp();
+    const insertTable = db.prepare('INSERT OR IGNORE INTO restaurant_tables (id, label, zone, description, seats, minimum_spend_minor, map_x, map_y, scene_x, scene_z, table_type, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    withTransaction(db, () => {
+      demoSeed.tables.forEach((value) => {
+        insertTable.run(value.id, value.label, value.zone || 'Main hall', value.description || '', value.seats, value.minimumSpendMinor || 0, value.mapX ?? 50, value.mapY ?? 50, value.sceneX ?? 0, value.sceneZ ?? 0, value.tableType || 'square4', createdAt, createdAt);
+      });
+    });
+    return;
+  }
+  db.prepare("UPDATE restaurant_tables SET label = 'Terrace table 1' WHERE id = 'terrace-1' AND label = 'Ocean table 1'").run();
+  const syncSpatial = db.prepare('UPDATE restaurant_tables SET zone = ?, description = ?, map_x = ?, map_y = ?, scene_x = ?, scene_z = ?, table_type = ? WHERE id = ? AND scene_x = 0 AND scene_z = 0');
+  demoSeed.tables.forEach((value) => {
+    syncSpatial.run(value.zone || 'Main hall', value.description || '', value.mapX ?? 50, value.mapY ?? 50, value.sceneX ?? 0, value.sceneZ ?? 0, value.tableType || 'square4', value.id);
+  });
+}
+
 export function createDatabase(config) {
   if (config.dbPath !== ':memory:') mkdirSync(dirname(config.dbPath), { recursive: true });
   const db = new DatabaseSync(config.dbPath);
   db.exec(schema);
   applyColumnMigrations(db);
+  ensureArchitecturalTables(db);
   if (config.seedDemoData) {
     seedDevelopmentData(db);
-    db.prepare("UPDATE restaurant_tables SET label = 'Terrace table 1' WHERE id = 'terrace-1' AND label = 'Ocean table 1'").run();
-    const syncSpatial = db.prepare('UPDATE restaurant_tables SET zone = ?, description = ?, map_x = ?, map_y = ?, scene_x = ?, scene_z = ?, table_type = ? WHERE id = ? AND scene_x = 0 AND scene_z = 0');
-    demoSeed.tables.forEach((value) => {
-      syncSpatial.run(value.zone || 'Main hall', value.description || '', value.mapX ?? 50, value.mapY ?? 50, value.sceneX ?? 0, value.sceneZ ?? 0, value.tableType || 'square4', value.id);
-    });
   }
   return db;
 }
@@ -501,7 +516,6 @@ export function seedDevelopmentData(db) {
     const item = db.prepare('INSERT OR IGNORE INTO menu_items (id, category_id, name, description, price_minor, dietary, ingredients, allergens, featured, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     const variant = db.prepare('INSERT OR IGNORE INTO product_variants (id, menu_item_id, name, price_delta_minor) VALUES (?, ?, ?, ?)');
     const addon = db.prepare('INSERT OR IGNORE INTO product_addons (id, menu_item_id, name, price_delta_minor) VALUES (?, ?, ?, ?)');
-    const table = db.prepare('INSERT OR IGNORE INTO restaurant_tables (id, label, zone, description, seats, minimum_spend_minor, map_x, map_y, scene_x, scene_z, table_type, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     const inv = db.prepare('INSERT OR IGNORE INTO inventory_items (id, name, quantity_milliunits, reorder_level_milliunits, unit, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
 
     demoSeed.categories.forEach((value) => category.run(value.id, value.name, value.sortOrder, createdAt, createdAt));
@@ -510,7 +524,6 @@ export function seedDevelopmentData(db) {
       value.variants.forEach((entry) => variant.run(`${value.id}-${entry.id}`, value.id, entry.name, entry.priceDeltaMinor));
       value.addons.forEach((entry) => addon.run(`${value.id}-${entry.id}`, value.id, entry.name, entry.priceDeltaMinor));
     });
-    demoSeed.tables.forEach((value) => table.run(value.id, value.label, value.zone || 'Main hall', value.description || '', value.seats, value.minimumSpendMinor || 0, value.mapX ?? 50, value.mapY ?? 50, value.sceneX ?? 0, value.sceneZ ?? 0, value.tableType || 'square4', createdAt, createdAt));
     demoSeed.inventory.forEach((value) => inv.run(value.id, value.name, value.quantityMilliunits, value.reorderLevelMilliunits, value.unit, createdAt, createdAt));
   });
 }

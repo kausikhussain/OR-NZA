@@ -390,6 +390,13 @@ try {
   assert.equal(account.body.data.reservations.length, 1);
   assert.ok(account.body.data.loyalty.points > 0);
 
+  // 12. Production CORS origin validation (rejects third-party origin, allows matching reverse-proxy same-origin)
+  const { allowedOrigin } = await import('./http-utils.mjs');
+  const prodConfig = { ...config, production: true, allowedOrigins: ['https://cafe.example.com'] };
+  assert.equal(allowedOrigin({ headers: { origin: 'https://cafe.example.com', host: 'cafe.example.com' } }, prodConfig), 'https://cafe.example.com');
+  assert.equal(allowedOrigin({ headers: { origin: 'https://or-nza.onrender.com', host: 'or-nza.onrender.com', 'x-forwarded-proto': 'https' } }, prodConfig), 'https://or-nza.onrender.com');
+  assert.throws(() => allowedOrigin({ headers: { origin: 'https://evil.example', host: 'or-nza.onrender.com' } }, prodConfig), { code: 'ORIGIN_DENIED' });
+
   console.log('API integration & security tests passed.');
 } finally {
   db.close();

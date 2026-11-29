@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: or-nza-cafe
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: or-nza-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_STATIC
+        value: "true"
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "8787"
+      - key: CAFE_DATABASE_PATH
+        value: /var/data/cafe-platform.sqlite
+      - key: UPLOADS_DIRECTORY
+        value: /var/data/uploads
+      - key: QR_SIGNING_SECRET
+        generateValue: true
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: RESERVATION_HOURS
+        value: 08:00-22:00
+      - key: CUSTOMER_REGISTRATION_ENABLED
+        value: "true"
+      - key: GUEST_CHECKOUT_ENABLED
+        value: "true"
+      - key: CASH_PAYMENTS_ENABLED
+        value: "true"
+      - key: FULFILMENT_METHODS
+        value: dine_in,takeaway,pickup
+      - key: BOOTSTRAP_OWNER_EMAIL
+        sync: false
+      - key: BOOTSTRAP_OWNER_PASSWORD
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false

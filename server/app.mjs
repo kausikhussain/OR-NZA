@@ -151,7 +151,8 @@ export function createApiApp({ db, config }) {
         return send(200, { ok: true, data: result });
       }
 
-      const remote = req.socket?.remoteAddress || 'unknown';
+      const forwardedFor = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      const remote = (config.production && forwardedFor) ? forwardedFor : (req.socket?.remoteAddress || 'unknown');
       const isAuthPath = url.pathname.startsWith('/api/auth/');
       const isUploadPath = url.pathname === '/api/admin/uploads';
       rateLimit(`${remote}:${isAuthPath ? 'auth' : 'api'}`, isAuthPath ? 20 : 180, 60_000);

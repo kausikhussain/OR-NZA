@@ -1,0 +1,36 @@
+app = "or-nza-cafe"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  SERVE_STATIC = "true"
+  HOST = "0.0.0.0"
+  PORT = "8787"
+  CAFE_DATABASE_PATH = "/var/data/cafe-platform.sqlite"
+  UPLOADS_DIRECTORY = "/var/data/uploads"
+  RESERVATION_HOURS = "08:00-22:00"
+  CUSTOMER_REGISTRATION_ENABLED = "true"
+  GUEST_CHECKOUT_ENABLED = "true"
+  CASH_PAYMENTS_ENABLED = "true"
+  FULFILMENT_METHODS = "dine_in,takeaway,pickup"
+
+[mounts]
+  source = "or_nza_data"
+  destination = "/var/data"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/api/health"
