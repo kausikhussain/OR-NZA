@@ -48,6 +48,17 @@ export function sendJson(res, status, body, headers = {}) {
 }
 
 export async function readRawBody(req, limit = JSON_LIMIT) {
+  if (Buffer.isBuffer(req.rawBody)) {
+    if (req.rawBody.length > limit) fail(413, 'PAYLOAD_TOO_LARGE', 'Request payload is too large.');
+    return req.rawBody;
+  }
+  if (req.readableEnded && req.body !== undefined) {
+    const buf = Buffer.isBuffer(req.body)
+      ? req.body
+      : Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body || ''));
+    if (buf.length > limit) fail(413, 'PAYLOAD_TOO_LARGE', 'Request payload is too large.');
+    return buf;
+  }
   let total = 0;
   const chunks = [];
   for await (const chunk of req) {
@@ -64,6 +75,18 @@ export async function readJson(req, limit = JSON_LIMIT) {
   const type = req.headers['content-type'] || '';
   if (req.method === 'DELETE' && !type && !req.headers['content-length']) return {};
   if (!type.includes('application/json')) fail(415, 'UNSUPPORTED_MEDIA_TYPE', 'Use application/json.');
+  if (req.readableEnded && req.body !== undefined) {
+    if (typeof req.body === 'string') {
+      if (!req.body) return {};
+      try { return JSON.parse(req.body); } catch { fail(400, 'INVALID_JSON', 'Request body must be valid JSON.'); }
+    }
+    if (Buffer.isBuffer(req.body)) {
+      const text = req.body.toString('utf8');
+      if (!text) return {};
+      try { return JSON.parse(text); } catch { fail(400, 'INVALID_JSON', 'Request body must be valid JSON.'); }
+    }
+    if (req.body && typeof req.body === 'object') return req.body;
+  }
   const raw = (await readRawBody(req, limit)).toString('utf8');
   if (!raw) return {};
   try {

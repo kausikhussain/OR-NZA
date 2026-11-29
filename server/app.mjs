@@ -173,6 +173,7 @@ export function createApiApp({ db, config }) {
           connection: 'keep-alive',
         });
         res.write(`event: connected\ndata: ${JSON.stringify({ role: current.role, timestamp: now() })}\n\n`);
+        if (config.vercel) { res.end(); return; }
         const unsubscribe = hub.subscribe(res);
         const keepalive = setInterval(() => {
           try { res.write(': keepalive\n\n'); } catch { clearInterval(keepalive); unsubscribe(); }
@@ -190,6 +191,7 @@ export function createApiApp({ db, config }) {
           connection: 'keep-alive',
         });
         res.write(`event: connected\ndata: ${JSON.stringify({ timestamp: now() })}\n\n`);
+        if (config.vercel) { res.end(); return; }
         const unsubscribe = venueHub.subscribe(res);
         const keepalive = setInterval(() => {
           try { res.write(': keepalive\n\n'); } catch { clearInterval(keepalive); unsubscribe(); }

@@ -5,6 +5,7 @@ const truthy = (value) => ['1', 'true', 'yes'].includes(String(value).toLowerCas
 
 export function loadConfig(overrides = {}) {
   const production = overrides.production ?? process.env.NODE_ENV === 'production';
+  const isVercel = truthy(process.env.VERCEL);
   const explicitDemo = process.env.SEED_DEMO_DATA;
   const seedDemoData = overrides.seedDemoData ?? (explicitDemo === undefined ? !production : truthy(explicitDemo));
   const allowedOrigins = (overrides.allowedOrigins ?? process.env.ALLOWED_ORIGINS ?? '')
@@ -12,10 +13,11 @@ export function loadConfig(overrides = {}) {
 
   return {
     production,
+    vercel: isVercel,
     host: overrides.host ?? process.env.HOST ?? '127.0.0.1',
     port: Number(overrides.port ?? process.env.PORT ?? 8787),
-    dbPath: overrides.dbPath ?? process.env.CAFE_DATABASE_PATH ?? resolve('server', 'data', 'cafe-platform.sqlite'),
-    uploadsDir: overrides.uploadsDir ?? process.env.UPLOADS_DIRECTORY ?? resolve('server', 'uploads'),
+    dbPath: overrides.dbPath ?? process.env.CAFE_DATABASE_PATH ?? (isVercel ? '/tmp/orenza-cafe.sqlite' : resolve('server', 'data', 'cafe-platform.sqlite')),
+    uploadsDir: overrides.uploadsDir ?? process.env.UPLOADS_DIRECTORY ?? (isVercel ? '/tmp/orenza-uploads' : resolve('server', 'uploads')),
     seedDemoData,
     allowedOrigins,
     currency: overrides.currency ?? process.env.CAFE_CURRENCY ?? 'INR',

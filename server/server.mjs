@@ -9,16 +9,16 @@ import { createApiApp } from './app.mjs';
 import { loadConfig } from './config.mjs';
 import { createDatabase } from './db.mjs';
 
-export async function createPlatformServer(overrides = {}) {
+export async function createPlatformHandler(overrides = {}) {
   const config = loadConfig(overrides);
   mkdirSync(config.uploadsDir, { recursive: true });
   const db = createDatabase(config);
   await ensureBootstrapOwner(db, config);
   const api = createApiApp({ db, config });
   const staticDirectory = resolve(overrides.staticDirectory ?? process.env.STATIC_DIRECTORY ?? 'dist');
-  const serveStatic = overrides.serveStatic ?? (process.env.SERVE_STATIC === 'true' || config.production);
+  const serveStatic = overrides.serveStatic ?? (process.env.SERVE_STATIC === 'true' || (config.production && !config.vercel));
 
-  const server = createServer(async (req, res) => {
+  const handler = async (req, res) => {
     const rawPath = (req.url || '/').split('?')[0];
     if (hasTraversalAttempt(rawPath)) {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
@@ -34,8 +34,14 @@ export async function createPlatformServer(overrides = {}) {
       return res.end(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Static hosting is disabled for this API process.' } }));
     }
     return serveStaticAsset(req, res, staticDirectory, pathname, config);
-  });
+  };
 
+  return { handler, db, config };
+}
+
+export async function createPlatformServer(overrides = {}) {
+  const { handler, db, config } = await createPlatformHandler(overrides);
+  const server = createServer(handler);
   return { server, db, config };
 }
 
