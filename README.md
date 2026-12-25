@@ -112,6 +112,8 @@ OR-NZA/
 ├── fly.toml                    # Fly.io multi-stage Docker deploy with persistent volume & TLS check
 ├── api/
 │   └── index.mjs               # Vercel serverless handler wrapping server/server.mjs
+├── docs/                       # Dual-theme showcase PNGs (assets/) & 6 focused engineering guides
+├── public/assets/              # Editorial limestone photography (4 verified atmosphere visuals)
 ├── src/
 │   ├── main.js                 # Fullscreen Three.js 3D café engine, Photo Views, Floor Plan & holds
 │   ├── style.css               # Luxury 3D HUD tokens, limestone/espresso palette, drawer & modals
@@ -197,7 +199,7 @@ Choose a persistent Node PaaS with attached SQLite storage for full stateful ope
 | **Render Blueprint** | [`render.yaml`](render.yaml) | Auto-creates persistent `1 GB` `/var/data` disk, `QR_SIGNING_SECRET`, and `SEED_DEMO_DATA="false"` on deploy. |
 | **Fly.io** | [`fly.toml`](fly.toml) | Preconfigured for `sin` region, `or_nza_data` volume mount at `/var/data`, HTTPS enforcement, and `/api/health` probe. |
 
-For detailed provisioning commands and persistent database backup steps, see [`DEPLOYMENT.md`](DEPLOYMENT.md).
+For detailed provisioning commands and persistent database backup steps, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ---
 
@@ -213,7 +215,7 @@ For detailed provisioning commands and persistent database backup steps, see [`D
 - [ ] **Business Identity & Rules:** Configure café name, address, contact phone/email, timezone, currency, opening hours, menu items, variants, add-ons, and table capacities (env or Store Settings).
 - [ ] **Bootstrap Secrets:** Set `BOOTSTRAP_OWNER_EMAIL`, `BOOTSTRAP_OWNER_PASSWORD` (12+ characters), `ALLOWED_ORIGINS` (exact HTTPS origins), and `QR_SIGNING_SECRET` (`32+` random bytes); ensure `NODE_ENV=production` and `SEED_DEMO_DATA=0`.
 - [ ] **Payment Credentials:** Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in your host's encrypted secret manager (never prefix secrets with `VITE_`).
-- [ ] **Hosting, Email & Backups:** Provision TLS termination, durable SQLite/PostgreSQL storage backups, original venue photography ([`ASSET_CHECKLIST.md`](ASSET_CHECKLIST.md)), and outbound SMTP transport for email verification/password resets.
+- [ ] **Hosting, Email & Backups:** Provision TLS termination, durable SQLite/PostgreSQL storage backups, original venue photography ([`docs/OWNER_GUIDE.md`](docs/OWNER_GUIDE.md)), and outbound SMTP transport for email verification/password resets.
 
 ---
 
@@ -222,15 +224,12 @@ For detailed provisioning commands and persistent database backup steps, see [`D
 
 | Document | Scope |
 | :--- | :--- |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Runtime topology, code-splitting strategy & SQLite WAL vs. PostgreSQL scaling guidance |
-| [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md) | Relational tables, constraints, unique slot indexes & audit logs |
-| [`API_DOCUMENTATION.md`](API_DOCUMENTATION.md) | Full REST endpoint contracts, SSE streams, idempotency & QR token routes |
-| [`SECURITY.md`](SECURITY.md) | RBAC matrix, `scrypt` / HMAC specs, upload magic bytes & launch security checklist |
-| [`DEPLOYMENT.md`](DEPLOYMENT.md) | Vercel, Render, Railway, Fly.io, Docker & environment variable reference |
-| [`OWNER_GUIDE.md`](OWNER_GUIDE.md) | Day-to-day store setup, table management, QR rotation & KDS workflow |
-| [`ASSET_CHECKLIST.md`](ASSET_CHECKLIST.md) | Commercial photography & bespoke branding replacement guide |
-| [`docs/CREDITS.md`](docs/CREDITS.md) | Original 3D architectural making-of & asset attributions ([How We Made It](docs/how-we-made-it.md)) |
-| [`server/README.md`](server/README.md) | Standalone backend server architecture & environment notes |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Runtime topology, code-splitting strategy & SQLite WAL vs. PostgreSQL scaling guidance |
+| [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) | Relational tables, constraints, unique slot indexes & audit logs |
+| [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) | Full REST endpoint contracts, SSE streams, idempotency & QR token routes |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | RBAC matrix, `scrypt` / HMAC specs, upload magic bytes & launch security checklist |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Vercel, Render, Railway, Fly.io, Docker & environment variable reference |
+| [`docs/OWNER_GUIDE.md`](docs/OWNER_GUIDE.md) | Day-to-day store setup, table management, QR rotation, KDS workflow & media asset specs |
 
 ---
 

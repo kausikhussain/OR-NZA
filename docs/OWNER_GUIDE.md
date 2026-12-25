@@ -35,3 +35,15 @@ In **Menu & Recipes**:
 - Track ingredient balances and low-stock alerts in **Inventory**.
 - Record stock receipts through **Purchase Entry** (linked to suppliers) and record spoilage via **Waste** so every change is logged in the immutable stock movement ledger.
 - Create promotions in **Offers & Reviews**, moderate verified customer reviews before they appear publicly, provision individual staff logins with least-privilege roles (`cashier`, `kitchen`, `inventory`, `manager`, `admin`), and export daily/product/category/payment reports in CSV or JSON from **Reports**.
+
+## 6. Editorial Photography & Commercial Media Checklist
+
+All sample editorial atmosphere photography lives under `public/assets/` (`../public/assets/`) and should be replaced with owner-owned, rights-cleared photography prior to commercial launch. Individual menu items display uploaded product photos from `/uploads/*` (managed in **Operations Console → Menu & Recipes**), falling back cleanly to a typographic editorial plate when omitted.
+
+| Slot / Section | Current Asset | Recommended Ratio & Spec | Photography Brief |
+| :--- | :--- | :--- | :--- |
+| **01 · The Philosophy (`#story`)** | `public/assets/cafe-editorial-hero.png` | `4:3` horizontal (≥ `1440×1080`) | Macro table still life featuring stoneware cup, natural stone/timber surface, and minimal botanical or bean accents. |
+| **02 · The Art of Coffee (`#story`)** | `public/assets/coffee-craft.jpg` | `3:4` vertical portrait (≥ `1200×1600`) | Barista extraction craft — manual pour-over or espresso crema pull in directional side light against walnut/shadow. |
+| **04 · The Space (`#story`)** | `public/assets/space-lounge.jpg` | `16:9` widescreen (≥ `1920×1080`) | Architectural salon/lounge perspective showing dining tables, chairs, windows, and materiality without clutter. |
+| **05 · Moment & Reservations (`#story`)** | `public/assets/moment-table.jpg` | `3:4` vertical portrait (≥ `1200×1600`) | Lifestyle table setting (coffee, pastry, linen, natural daylight) communicating calm hospitality. |
+| **Menu Item Photographs** | Typographic plate until uploaded | `16:10` / `4:5`, PNG/JPEG/WebP ≤ `5 MB` | Upload real photographs per menu item via **Admin → Menu & Recipes** (`/api/admin/uploads`). |
